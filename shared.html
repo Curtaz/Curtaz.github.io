@@ -450,11 +450,10 @@ async function play(){
   if (busy) return;
   busy = true; $("play").disabled = true; state("homeStatus","Carico le foto…");
   try{
-    const {data,error} = await db.from("photos").select("id,owner,storage_path,created_at").order("created_at",{ascending:false}).limit(300);
+    const {data,error} = await db.rpc("get_game_photos");
     if (error) throw error;
-    const available = data.filter(p => p.owner !== user.id);
-    if (!available.length){ state("homeStatus","Non ci sono ancora foto degli altri. Invita un amico a caricarne una."); return; }
-    const selected = shuffle(available).slice(0,10);
+    if (!data.length){ state("homeStatus","Non ci sono ancora foto degli altri. Invita un amico a caricarne una."); return; }
+    const selected = data;
     const urls = await Promise.all(selected.map(p => db.storage.from("game-photos").createSignedUrl(p.storage_path,3600)));
     rounds = selected.map((p,i) => urls[i].error ? null : {...p,url:urls[i].data.signedUrl}).filter(Boolean);
     if (!rounds.length) throw new Error("Non riesco a leggere le foto della raccolta.");
