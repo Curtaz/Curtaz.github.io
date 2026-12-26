@@ -109,6 +109,18 @@ begin
   return v_id;
 end $$;
 
+create or replace function public.get_game_photos()
+returns table (id uuid, owner uuid, storage_path text, created_at timestamptz)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not exists
+    (select 1 from public.group_members where user_id = auth.uid())
+  then raise exception 'Accesso non autorizzato'; end if;
+  return query select p.id, p.owner, p.storage_path, p.created_at
+    from public.photos p where p.owner <> auth.uid()
+    order by random() limit 10;
+end $$;
+
 create or replace function public.submit_guess(p_photo_id uuid, p_lat double precision,
   p_lon double precision, p_year integer, p_month integer)
 returns table (latitude double precision, longitude double precision, taken_on date,
@@ -139,10 +151,12 @@ end $$;
 
 revoke all on function public.join_group(text, text),
   public.publish_photo(text, double precision, double precision, date),
+  public.get_game_photos(),
   public.submit_guess(uuid, double precision, double precision, integer, integer)
   from public, anon;
 grant execute on function public.join_group(text, text),
   public.publish_photo(text, double precision, double precision, date),
+  public.get_game_photos(),
   public.submit_guess(uuid, double precision, double precision, integer, integer)
   to authenticated;
 
