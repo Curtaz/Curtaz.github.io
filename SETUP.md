@@ -12,15 +12,9 @@ This is a trial for a trusted group. The public GitHub Pages frontend stays on
    join again with the same code.
 3. Paste `schema.sql` into the project's **SQL Editor** and run it once. It
    creates private Storage, database tables, policies and three RPC functions.
-4. In the SQL Editor, run `select encode(extensions.gen_random_bytes(18), 'hex')
-   as invite_code;`. Save the output privately. Then run:
-
-   ```sql
-   insert into public.invite_tokens(code_hash)
-   values (encode(extensions.digest(convert_to('YOUR_CODE', 'UTF8'), 'sha256'), 'hex'));
-   ```
-
-   Replace `YOUR_CODE` with that output. Do not commit the code to GitHub.
+4. Run `create_invite.sql` in the SQL Editor and save the returned code privately.
+   Every execution generates a new valid code; run it once for the group.
+   Do not commit or post the code publicly.
    To revoke it, set `active = false` on its row in the SQL Editor.
 5. In **Project Settings → API Keys**, copy the **Project URL** and the
    **publishable** (`sb_publishable_...`) key. Put them into
