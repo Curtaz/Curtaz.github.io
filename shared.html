@@ -389,7 +389,7 @@ async function join(){
     if (error) throw error;
     if (!data){ state("joinStatus","Codice non valido. Chiedi quello del gruppo.",true); return; }
     $("code").value = ""; await enterHome();
-  }catch(e){ state("joinStatus",e.message || "Accesso non riuscito.",true); }
+  }catch(e){ const msg = /Anonymous sign-ins are disabled/i.test(e.message || "") ? "Gli accessi anonimi sono disattivati su Supabase. Attivali in Authentication → Sign In / Providers → Anonymous e salva." : (e.message || "Accesso non riuscito."); state("joinStatus",msg,true); }
   finally{ busy = false; $("join").disabled = false; }
 }
 function startMap(mode){
